@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 from app import db
-from app.services import stocks
+from app.services import public_stockpile, stocks
 from app.services.stocks import StockError
 from app.services.warehouse_settings import issue, warehouse_dto
 
@@ -63,6 +63,10 @@ def summary(connection, warehouse_id):
         if capacity is None or capacity == 0:
             issues.append(issue("CAPACITY_MISSING" if capacity is None else "CAPACITY_ZERO", "保管可能容量が未設定または0です。", f"/warehouses/{warehouse_id}/capacity_m3"))
         rate = None if issues else used / capacity * 100
-        return {"warehouse": warehouse_dto(warehouse), "base_date": base.isoformat(), "items": values,
+        result = {"warehouse": warehouse_dto(warehouse), "base_date": base.isoformat(), "items": values,
                 "capacity": {"state": "unavailable" if issues else "computed", "used_volume_m3": None if volume_missing else dec(used), "capacity_m3": dec(capacity), "usage_rate": dec(rate),
                              "level": "unknown" if issues else "over" if used > capacity else "full" if used == capacity else "available", "issues": issues}}
+        estimate = public_stockpile.capacity_estimate(connection, warehouse)
+        if estimate is not None:
+            result["exercise_capacity"] = estimate
+        return result

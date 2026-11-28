@@ -130,8 +130,9 @@
       const result = await api(`/api/v1/warehouses/${warehouse.warehouse_id}/summary`);
       if (version !== selectionVersion) return;
       content.replaceChildren(node("p", result.warehouse.facility_type), node("p", result.warehouse.address));
-      const c = result.capacity;
-      content.append(node("p", c.state === "computed" ? `容量 ${c.used_volume_m3} / ${c.capacity_m3} m³（${c.usage_rate}%）・${{available:"空きあり",full:"満杯",over:"容量超過"}[c.level]}` : `容量計算不可：${c.issues.map(i => i.message).join(" ")}`));
+      const c = result.exercise_capacity ?? result.capacity;
+      const caption = result.exercise_capacity ? "演習の容量使用率" : "容量";
+      content.append(node("p", c.state === "computed" ? `${caption} ${c.used_volume_m3} / ${c.capacity_m3} m³（${c.usage_rate}%）・${{available:"空きあり",full:"満杯",over:"容量超過"}[c.level]}` : `${caption}を計算できません。${c.issues.map(i => i.message).join(" ")}`));
       content.append(node("p", `期限判定日 ${result.base_date}（日本時間）。数量は品目の管理単位です。`));
       if (!result.items.length) content.append(node("p", "有効在庫・日常管理基準は未登録です。"));
       for (const item of result.items) {
