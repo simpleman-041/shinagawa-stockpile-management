@@ -18,6 +18,7 @@
       ] %}
         <a href="{{ url_for('pages.' ~ page) }}"{% if endpoint == 'pages.' ~ page %} aria-current="page"{% elif endpoint and endpoint.split('.')[-1] in related %} aria-current="location"{% endif %}>{{ label }}</a>
       {% endfor %}
+      <a href="{{ url_for('reports.report_page') }}"{% if endpoint == 'reports.report_page' %} aria-current="page"{% endif %}>報告書出力</a>
     </nav>
   </div>
 </header>

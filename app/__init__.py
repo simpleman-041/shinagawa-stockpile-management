@@ -57,4 +57,6 @@ def create_app(test_config=None):
     init_calculations(app)
     from .routes.gis import init_app as init_gis
     init_gis(app)
+    from .routes.reports import reports_bp
+    app.register_blueprint(reports_bp)
     return app
