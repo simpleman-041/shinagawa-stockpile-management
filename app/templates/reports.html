@@ -1,0 +1,85 @@
+<!doctype html>
+{% from '_application.html' import system_name, application_header %}
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titles[kind] }} | {{ system_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/warehouses.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+</head>
+<body>
+{{ application_header(request.endpoint) }}
+<main class="page-shell report-shell" id="main-content" tabindex="-1">
+  <header class="page-header report-controls">
+    <h1>報告書出力</h1>
+    <nav class="report-types" aria-label="報告書の種類">
+      {% for key, title in titles.items() %}
+      <a href="{{ url_for('reports.report_page', kind=key) }}"{% if key == kind %} aria-current="page"{% endif %}>{{ title }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  {% if kind == 'warehouse' %}
+  <form class="report-controls report-filter" action="{{ url_for('reports.report_page') }}">
+    <input type="hidden" name="kind" value="warehouse">
+    <label>対象倉庫
+      <select name="warehouse_id">
+        <option value="">全倉庫</option>
+        {% for warehouse in options %}
+        <option value="{{ warehouse.warehouse_id }}"{% if warehouse.warehouse_id == warehouse_id %} selected{% endif %}>{{ warehouse.name }}（#{{ warehouse.warehouse_id }}）</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="secondary-button">表示する</button>
+  </form>
+  {% endif %}
+  {% if error %}<p class="report-controls" role="alert">{{ error }}</p>{% endif %}
+  {% if kind == 'shelter' and not report %}
+  <section class="panel report-controls">
+    <h2>{{ titles.shelter }}</h2>
+    <p>避難所を選んで試算するか、計算履歴で保存済みの結果を開き、「報告書を確認」を選択してください。</p>
+    <div class="report-actions">
+      <a class="button" href="{{ url_for('pages.calculations_page') }}">避難所を選んで試算</a>
+      <a href="{{ url_for('pages.calculation_history_page') }}">計算履歴を開く</a>
+    </div>
+  </section>
+  {% endif %}
+  {% if report %}
+  <div class="report-actions report-controls" id="report-actions" hidden>
+    <button type="button" id="report-download" data-filename="{{ report.filename }}">CSV出力</button>
+    <button type="button" id="report-print" class="secondary-button">印刷・PDF保存</button>
+  </div>
+  <noscript><p class="report-controls">CSV出力にはJavaScriptが必要です。印刷はブラウザーの印刷メニューから行えます。</p></noscript>
+  <article class="panel report-sheet report-{{ kind }}{% if kind != 'ward' %} report-wide{% endif %}" aria-labelledby="report-title">
+    <h2 id="report-title">{{ report.title }}</h2>
+    <dl class="report-meta">
+      {% for label, value in report.metadata[1:] %}
+      <dt>{{ label }}</dt><dd>{{ value }}</dd>
+      {% endfor %}
+    </dl>
+    {% for table in report.tables %}
+    <section class="report-section" aria-labelledby="report-section-{{ loop.index }}">
+      <h3 id="report-section-{{ loop.index }}">{{ table.title }}</h3>
+      {% if table.rows %}
+      <div class="table-wrap report-table">
+        <table aria-labelledby="report-section-{{ loop.index }}">
+          <thead><tr>{% for label in table.headers %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in table.rows %}
+            <tr>{% for cell in row %}<td{% if cell is number %} class="report-number"{% endif %}>{{ cell }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">該当するデータはありません。</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </article>
+  <script type="application/json" id="report-csv">{{ report.csv_text() | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/reports.js') }}" defer></script>
+  {% endif %}
+</main>
+</body>
+</html>
