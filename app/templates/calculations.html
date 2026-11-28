@@ -53,6 +53,7 @@
     <div class="table-wrap" tabindex="0" role="region" aria-label="需要別の充足状況の表"><table><caption>需要別の充足状況（異なる単位の数量は合計しません）</caption><thead><tr><th>需要・単位</th><th>必要量</th><th>算入量</th><th>充足量</th><th>不足量・調達の目安</th><th>充足率</th><th>対応可能人数</th><th>対応可能日数</th><th>状態・参考量・理由</th></tr></thead><tbody id="result-groups"></tbody></table></div>
     <details><summary>計算条件・算入根拠を確認</summary><div id="result-details"></div></details>
     <p>登録値に基づく目安です。期間中の消費・補給・期限到来による変化は予測しません。充足率の表示は小数第1位、人数・日数は切り捨てです。</p>
+    <p><a id="calculation-report-link" class="button" href="{{ url_for('reports.report_page', kind='shelter') }}">報告書を確認</a></p>
     <p id="correction-links"></p>
     {% if mode == 'calculate' %}
     <form id="save-calculation-form" class="stock-form"><fieldset id="save-inputs" disabled><legend>表示中の計算時点の結果を保存</legend>

@@ -48,6 +48,10 @@
   function render(data, saved = false) {
     const h = saved ? data.run : data.header;
     $("calculation-result").hidden = false;
+    const reportParams = new URLSearchParams({kind: "shelter"});
+    if (saved) reportParams.set("run_id", h.run_id);
+    else reportParams.set("token", data.calculation_token);
+    $("calculation-report-link").href = `/reports?${reportParams}`;
     $("result-title").textContent = saved ? `保存した計算 #${h.run_id}` : "計算結果（計算時点）";
     const formulaVersion = h.formula_version.replace(/^unfire-/i, "");
     $("result-metadata").textContent = `${h.shelter_name} ／ ${h.target_people}人・${h.target_days}日 ／ 基準日 ${h.base_date}（日本時間） ／ 計算 ${at(h.calculated_at)}${saved ? ` ／ 保存 ${at(h.saved_at)}` : ""} ／ 倉庫設定${h.setup_state === "complete" ? "完了" : "中"} ／ 計算式の版 ${formulaVersion}`;

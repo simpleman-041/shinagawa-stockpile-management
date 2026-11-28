@@ -72,6 +72,7 @@ test("目標初期値、計算結果、整数調達切上げ、根拠、明示�
   assert.match(n["result-groups"].children[0].children[4].textContent,/149.50.*150/);
   assert.equal(n["result-warning"].hidden,false);
   assert.match(h.changes[0],/token=opaque-token/);
+  assert.equal(n["calculation-report-link"].href,"/reports?kind=shelter&token=opaque-token");
   assert.equal(n["save-inputs"].disabled,false);
   await n["save-calculation-form"].dispatch("submit");
   assert.equal(n["save-inputs"].disabled,true);
@@ -129,5 +130,6 @@ test("保存詳細は保存データだけを表示し、訂正リンクを提�
   const h=await harness("saved","");
   assert.deepEqual(h.calls.map(c=>c.url),["/api/v1/calculation-runs/1"]);
   assert.match(h.nodes["result-title"].textContent,/#1/);
+  assert.equal(h.nodes["calculation-report-link"].href,"/reports?kind=shelter&run_id=1");
   assert.match(h.nodes["correction-links"].children[0].href,/calculation-runs\/2/);
 });
