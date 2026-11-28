@@ -5,6 +5,16 @@
 <main class="page-shell" id="main-content" tabindex="-1"><header class="page-header"><h1>{{ warehouse.name }}</h1></header>
 <section class="panel"><h2>倉庫情報</h2><dl><dt>施設種別</dt><dd>{{ warehouse.facility_type }}</dd><dt>住所</dt><dd>{{ warehouse.address }}</dd><dt>座標</dt><dd>{% if warehouse.latitude is none %}未確認{% else %}{{ warehouse.latitude }}, {{ warehouse.longitude }}{% endif %}</dd><dt>保管可能容量</dt><dd>{{ '未設定' if warehouse.capacity_m3 is none else warehouse.capacity_m3|string + ' m³' }}</dd><dt>計算区分</dt><dd>{{ {'dedicated':'専用','shared':'共有'}.get(warehouse.allocation_mode,'未設定') }}</dd></dl>
 <p><a href="/stocks?warehouse_id={{ warehouse.warehouse_id }}">この倉庫の在庫を見る</a> ／ <a href="/warehouses/{{ warehouse.warehouse_id }}/edit">倉庫を編集</a></p></section>
+{% if exercise_capacity %}
+<section class="panel" aria-labelledby="exercise-capacity-heading">
+  <h2 id="exercise-capacity-heading">演習の容量使用率</h2>
+  {% if exercise_capacity.state == 'computed' %}
+    <p>{{ exercise_capacity.used_volume_m3 }} / {{ exercise_capacity.capacity_m3 }} m³（{{ exercise_capacity.usage_rate }}%）</p>
+  {% else %}
+    <ul>{% for issue in exercise_capacity.issues %}<li>{{ issue.message }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
 <section class="panel" aria-labelledby="threshold-heading">
   <h2 id="threshold-heading">{{ warehouse.name }}の日常在庫基準</h2>
   <p>品目の管理単位で、同じ倉庫・品目の使用可能数と比較します。期限切れ・期限未確認は日常比較から除きます。在庫数量は変更しません。</p>

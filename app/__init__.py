@@ -31,9 +31,16 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     from . import db
+    from .services import public_stockpile
 
     # アプリを作ってから、そのアプリへ後片付け処理と管理コマンドを登録する。
     db.init_app(app)
+
+    @app.template_global()
+    def public_stockpile_source():
+        if Path(app.config["DATABASE"]).is_file() and public_stockpile.installed(db.get_db()):
+            return public_stockpile.SOURCE_URL
+        return None
 
     from .routes.warehouses import warehouses_bp
     from .routes.items import items_bp

@@ -3,6 +3,7 @@
 from flask import Blueprint, abort, render_template
 
 from app import db
+from app.services import public_stockpile
 from app.services.items import get_item
 from app.services.shelters import get_shelter
 from app.services.warehouses import get_warehouse
@@ -18,10 +19,12 @@ def map_page():
 
 @pages_bp.get("/warehouses/<int:warehouse_id>")
 def warehouse_detail_page(warehouse_id):
-    warehouse = get_warehouse(db.get_db(), warehouse_id)
+    connection = db.get_db()
+    warehouse = get_warehouse(connection, warehouse_id)
     if warehouse is None:
         abort(404)
-    return render_template("warehouse_detail.html", warehouse=warehouse)
+    estimate = public_stockpile.capacity_estimate(connection, warehouse)
+    return render_template("warehouse_detail.html", warehouse=warehouse, exercise_capacity=estimate)
 
 
 @pages_bp.get("/warehouses")
